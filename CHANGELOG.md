@@ -6,6 +6,17 @@ This changelog starts at 0.20.0. For earlier releases, see the
 [compatibility matrix](https://github.com/netbox-community/netbox-bgp/blob/main/COMPATIBILITY.md)
 and the git history.
 
+## Unreleased
+
+### Fixed
+
+- **Virtual Machine no longer shows two BGP Sessions tabs** (follow-up to
+  [#291](https://github.com/netbox-community/netbox-bgp/issues/291), which fixed the same
+  on Device). A legacy `VMBGPSessionView` in `views.py` (path `bgpsessions/`) was registered
+  in addition to the tab in `template_content.py` (path `bgp-sessions/`). The legacy view is
+  removed, so the undocumented `bgpsessions/` URL no longer exists. The remaining tab is
+  shown on every Virtual Machine, also without sessions, like on all other object types.
+
 ## 0.20.2
 
 ### Changed

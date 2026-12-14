@@ -638,10 +638,10 @@ class BGPSessionViewTestCase(
 # object the tab/page belongs to.
 
 class BGPSessionTabPermissionTestCase(TestCase):
-    """The BGP Sessions tab registered on core objects (template_content.py,
-    plus the legacy VMBGPSessionView in views.py) must not return session
-    data to a user who lacks netbox_bgp.view_bgpsession, even though they
-    can view the parent object the tab is attached to.
+    """The BGP Sessions tab registered on core objects (template_content.py)
+    must not return session data to a user who lacks
+    netbox_bgp.view_bgpsession, even though they can view the parent object
+    the tab is attached to.
 
     The Device tab (DeviceBGPSessionTabView) is registered only when the
     `device_ext_page` plugin setting is 'tab', which isn't the default test
@@ -697,7 +697,7 @@ class BGPSessionTabPermissionTestCase(TestCase):
             remote_as=cls.remote_as,
             status='active',
         )
-        # A VM-scoped session, to exercise both Virtual Machine BGP Session tabs.
+        # A VM-scoped session, to exercise the Virtual Machine BGP Sessions tab.
         cls.vm_session = BGPSession.objects.create(
             name='tabperm_vm_session',
             virtualmachine=cls.vm,
@@ -771,14 +771,22 @@ class BGPSessionTabPermissionTestCase(TestCase):
             'tabperm_vm_session',
         )
 
-    def test_virtualmachine_legacy_tab(self):
-        """VMBGPSessionView (views.py): a second BGP Sessions tab registered
-        on Virtual Machine, at a different URL path."""
-        self._assert_tab_scoped(
-            f'/virtualization/virtual-machines/{self.vm.pk}/bgpsessions/',
-            'virtualization.view_virtualmachine',
-            'tabperm_vm_session',
-        )
+
+class VirtualMachineBGPSessionsTabTestCase(TestCase):
+    """Virtual Machine must carry exactly one BGP Sessions tab. A legacy
+    VMBGPSessionView in views.py used to register a second one next to the
+    tab in template_content.py, so VMs with sessions showed it twice."""
+
+    def test_single_bgp_sessions_tab(self):
+        import netbox.urls  # noqa: F401 -- plugin views register on URLconf import
+        from netbox.registry import registry
+
+        labels = [
+            str(view['view'].tab.label)
+            for view in registry['views']['virtualization']['virtualmachine']
+            if getattr(view['view'], 'tab', None)
+        ]
+        self.assertEqual(labels.count('BGP Sessions'), 1)
 
 
 class BGPRelatedTablePermissionTestCase(TestCase):
